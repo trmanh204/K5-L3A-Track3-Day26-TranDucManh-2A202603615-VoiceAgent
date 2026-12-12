@@ -14,6 +14,8 @@ SECRET_PATTERNS = [
     re.compile(r"(?<![A-Za-z0-9_-])sk-(?!replace_me)[A-Za-z0-9_-]{20,}"),
     # Deepgram: 40 ký tự hex đứng sau tên biến. Mã commit Git cũng dài 40 hex nên không khớp trần.
     re.compile(r"(?i)deepgram\w*\s*[=:]\s*[\"']?[0-9a-f]{40}\b"),
+    # Groq API key.
+    re.compile(r"(?<![A-Za-z0-9_-])gsk_[A-Za-z0-9]{20,}"),
 ]
 
 
@@ -36,6 +38,7 @@ def test_secret_patterns_ignore_harmless_text(text):
         "OPENAI_API_KEY=sk-proj-AbCdEf0123456789AbCdEf0123456789",
         "key sk-ant-api03-AbCdEf0123456789AbCdEf0123456789",
         "DEEPGRAM_API_KEY=0123456789abcdef0123456789abcdef01234567",
+        "GROQ_API_KEY=gsk_AbCdEf0123456789AbCdEf0123456789",
     ],
 )
 def test_secret_patterns_catch_real_looking_keys(text):

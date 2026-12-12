@@ -30,7 +30,7 @@ def build_stt(cfg: AgentConfig):
         return OpenAISTTService(
             api_key=cfg.api_key("openai"),
             settings=OpenAISTTService.Settings(
-                **_drop_empty(model=model, language=_language(cfg.language))
+                **_drop_empty(model=model, language=_language(cfg.language), prompt=cfg.stt_prompt)
             ),
         )
     if cfg.stt_provider == "deepgram":
@@ -40,6 +40,15 @@ def build_stt(cfg: AgentConfig):
             api_key=cfg.api_key("deepgram"),
             settings=DeepgramSTTService.Settings(
                 **_drop_empty(model=model, language=_language(cfg.language))
+            ),
+        )
+    if cfg.stt_provider == "groq":
+        from pipecat.services.groq.stt import GroqSTTService
+
+        return GroqSTTService(
+            api_key=cfg.api_key("groq"),
+            settings=GroqSTTService.Settings(
+                **_drop_empty(model=model, language=_language(cfg.language), prompt=cfg.stt_prompt)
             ),
         )
     raise ValueError(f"STT provider không hỗ trợ: {cfg.stt_provider}")
@@ -65,6 +74,13 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
         return AnthropicLLMService(
             api_key=cfg.api_key("anthropic"),
             settings=AnthropicLLMService.Settings(**common),
+        )
+    if cfg.llm_provider == "groq":
+        from pipecat.services.groq.llm import GroqLLMService
+
+        return GroqLLMService(
+            api_key=cfg.api_key("groq"),
+            settings=GroqLLMService.Settings(**common),
         )
     raise ValueError(f"LLM provider không hỗ trợ: {cfg.llm_provider}")
 
